@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <title>Traveller Trip Accounts — 19 &amp; 26 Seater</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .print-break { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen pb-24 sm:pb-12">
+  <!-- Top Header & Vehicle Tabs -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md no-print">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 pt-3 pb-2">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 font-bold">
+            <i data-lucide="bus" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Traveller Accounts</h1>
+            <p class="text-[11px] text-slate-300 truncate">Trip Income, Expenses &amp; Statements</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnDataModal" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Backup / Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Vehicle Tabs: 19 Seater & 26 Seater -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-800/80 p-1 rounded-xl" role="tablist" aria-label="Vehicle Type">
+        <button id="tab19" type="button" role="tab" aria-selected="true"
+          class="vehicle-tab py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 bg-amber-500 text-slate-950 shadow-sm">
+          <i data-lucide="bus-front" class="w-4 h-4"></i>
+          <span>19 Seater</span>
+        </button>
+        <button id="tab26" type="button" role="tab" aria-selected="false"
+          class="vehicle-tab py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-slate-700/60">
+          <i data-lucide="bus" class="w-4 h-4"></i>
+          <span>26 Seater</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section Sub-Navigation (Desktop / Tablet) -->
+    <div class="hidden sm:block bg-white border-b border-slate-200 text-slate-700">
+      <div class="max-w-5xl mx-auto px-2 sm:px-5 flex overflow-x-auto no-scrollbar gap-1">
+        <button data-section="trips" type="button" class="section-tab flex-1 min-w-[82px] py-2.5 px-2 text-xs sm:text-sm font-semibold border-b-2 border-amber-500 text-amber-700 flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="route" class="w-4 h-4"></i>
+          <span>Trips</span>
+        </button>
+        <button data-section="additional" type="button" class="section-tab flex-1 min-w-[96px] py-2.5 px-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>Tax, Insurance &amp; Chalan</span>
+        </button>
+        <button data-section="workshop" type="button" class="section-tab flex-1 min-w-[92px] py-2.5 px-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="wrench" class="w-4 h-4"></i>
+          <span>Workshop</span>
+        </button>
+        <button data-section="statements" type="button" class="section-tab flex-1 min-w-[96px] py-2.5 px-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>Statements</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
+    <!-- Vehicle KPI Summary Strip -->
+    <section id="kpiStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 no-print">
+      <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm">
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Trip Income</p>
+        <p id="kpiIncome" class="text-base sm:text-lg font-bold text-emerald-700 mt-0.5">₹0</p>
+      </div>
+      <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm">
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Trip Expenses</p>
+        <p id="kpiTripExp" class="text-base sm:text-lg font-bold text-rose-600 mt-0.5">₹0</p>
+      </div>
+      <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm">
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Tax / Workshop</p>
+        <p id="kpiExtraExp" class="text-base sm:text-lg font-bold text-amber-700 mt-0.5">₹0</p>
+      </div>
+      <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm">
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Net Balance</p>
+        <p id="kpiNet" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">₹0</p>
+      </div>
+    </section>
+
+    <!-- SECTION 1: TRIPS -->
+    <section id="sec-trips" class="space-y-4">
+      <!-- Add / Edit Trip Form Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 id="tripFormTitle" class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-amber-500 inline-block"></span>
+            Add Trip — <span class="active-vehicle-label">19 Seater</span>
+          </h2>
+          <button id="btnCancelTripEdit" type="button" class="hidden text-xs font-medium text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg bg-slate-100">Cancel Edit</button>
+        </div>
+
+        <form id="tripForm" class="space-y-3">
+          <input type="hidden" id="tripEditId" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="tripDate" class="block text-xs font-medium text-slate-600 mb-1">Trip Date</label>
+              <input id="tripDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="tripRoute" class="block text-xs font-medium text-slate-600 mb-1">Route / Place</label>
+              <input id="tripRoute" type="text" required placeholder="e.g. Thrissur – Munnar" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="tripIncome" class="block text-xs font-medium text-slate-600 mb-1">Trip Income (₹)</label>
+              <input id="tripIncome" type="number" inputmode="numeric" min="0" step="1" required placeholder="0" class="w-full min-h-[44px] rounded-xl border border-emerald-300 bg-emerald-50/40 px-3 py-2 text-base sm:text-sm font-semibold text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <p class="text-xs font-semibold text-slate-700 mb-2">Trip Expense Heads (₹)</p>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <div>
+                <label for="expDiesel" class="block text-[11px] font-medium text-slate-600 mb-1">Diesel</label>
+                <input id="expDiesel" type="number" inputmode="numeric" min="0" step="1" placeholder="0" class="trip-exp-input w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="expSalary" class="block text-[11px] font-medium text-slate-600 mb-1">Salary</label>
+                <input id="expSalary" type="number" inputmode="numeric" min="0" step="1" placeholder="0" class="trip-exp-input w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="expToll" class="block text-[11px] font-medium text-slate-600 mb-1">Toll</label>
+                <input id="expToll" type="number" inputmode="numeric" min="0" step="1" placeholder="0" class="trip-exp-input w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="expPermit" class="block text-[11px] font-medium text-slate-600 mb-1">Permit</label>
+                <input id="expPermit" type="number" inputmode="numeric" min="0" step="1" placeholder="0" class="trip-exp-input w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div class="col-span-2 sm:col-span-1">
+                <label for="expOther" class="block text-[11px] font-medium text-slate-600 mb-1">Other Expenses</label>
+                <input id="expOther" type="number" inputmode="numeric" min="0" step="1" placeholder="0" class="trip-exp-input w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="tripParty" class="block text-xs font-medium text-slate-600 mb-1">Party / Driver Note (Optional)</label>
+              <input id="tripParty" type="text" placeholder="e.g. St. Mary's Group / Driver: Ravi" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div class="flex items-center justify-between rounded-xl bg-slate-100 px-3.5 py-2">
+              <div>
+                <span class="block text-[11px] text-slate-500">Live Trip Balance</span>
+                <span id="liveTripTotalExp" class="text-xs font-medium text-slate-600">Exp: ₹0</span>
+              </div>
+              <span id="liveTripBalance" class="text-base sm:text-lg font-bold text-slate-900">₹0</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="submit" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span id="tripSubmitLabel">Save Trip</span>
+            </button>
+            <button id="btnClearTripForm" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Trip List -->
+      <div class="space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-800">Recorded Trips (<span id="tripCount">0</span>)</h3>
+          <input id="tripSearch" type="search" placeholder="Search route or note..." class="w-full sm:w-56 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div id="tripList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: ADDITIONAL EXPENSES (Quarterly Tax, Welfare, Chalan, etc.) -->
+    <section id="sec-additional" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 id="addFormTitle" class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-indigo-500 inline-block"></span>
+            Add Tax, Insurance &amp; Chalan — <span class="active-vehicle-label">19 Seater</span>
+          </h2>
+          <button id="btnCancelAddEdit" type="button" class="hidden text-xs font-medium text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg bg-slate-100">Cancel Edit</button>
+        </div>
+
+        <form id="additionalForm" class="space-y-3">
+          <input type="hidden" id="addEditId" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="addDate" class="block text-xs font-medium text-slate-600 mb-1">Date</label>
+              <input id="addDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="addCategory" class="block text-xs font-medium text-slate-600 mb-1">Expense Category</label>
+              <select id="addCategory" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="Quarterly Tax">Quarterly Tax</option>
+                <option value="Welfare">Welfare Fund</option>
+                <option value="Chalan Payment">Chalan Payment</option>
+                <option value="Insurance">Insurance</option>
+                <option value="Fitness / CF">Fitness / CF</option>
+                <option value="Permit Renewal">Permit Renewal</option>
+                <option value="Other Statutory">Other Additional Expense</option>
+              </select>
+            </div>
+            <div>
+              <label for="addAmount" class="block text-xs font-medium text-slate-600 mb-1">Amount (₹)</label>
+              <input id="addAmount" type="number" inputmode="numeric" min="0" step="1" required placeholder="0" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+          <div>
+            <label for="addRemark" class="block text-xs font-medium text-slate-600 mb-1">Remarks / Receipt or Chalan No. (Optional)</label>
+            <input id="addRemark" type="text" placeholder="e.g. Q4 Kerala Tax / Annual Insurance Policy / Chalan #KL08..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span id="addSubmitLabel">Save Additional Expense</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="space-y-2.5">
+        <h3 class="text-sm font-bold text-slate-800">Additional Expenses (<span id="addCount">0</span>)</h3>
+        <div id="additionalList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: WORKSHOP EXPENSES -->
+    <section id="sec-workshop" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 id="wsFormTitle" class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-orange-500 inline-block"></span>
+            Add Workshop Expense — <span class="active-vehicle-label">19 Seater</span>
+          </h2>
+          <button id="btnCancelWsEdit" type="button" class="hidden text-xs font-medium text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg bg-slate-100">Cancel Edit</button>
+        </div>
+
+        <form id="workshopForm" class="space-y-3">
+          <input type="hidden" id="wsEditId" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="wsDate" class="block text-xs font-medium text-slate-600 mb-1">Date</label>
+              <input id="wsDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label for="wsWorkType" class="block text-xs font-medium text-slate-600 mb-1">Work / Garage Name</label>
+              <input id="wsWorkType" type="text" required placeholder="e.g. Periodic Service / Brake Pad" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label for="wsAmount" class="block text-xs font-medium text-slate-600 mb-1">Amount (₹)</label>
+              <input id="wsAmount" type="number" inputmode="numeric" min="0" step="1" required placeholder="0" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label for="wsRemark" class="block text-xs font-medium text-slate-600">Remarks &amp; Quick Tags</label>
+              <span class="text-[11px] text-slate-400">Tap a tag to append</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              <button type="button" class="ws-tag px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-[11px] font-medium transition">Oil &amp; Filter</button>
+              <button type="button" class="ws-tag px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-[11px] font-medium transition">Tyre / Alignment</button>
+              <button type="button" class="ws-tag px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-[11px] font-medium transition">AC Service</button>
+              <button type="button" class="ws-tag px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-[11px] font-medium transition">Brake / Clutch</button>
+              <button type="button" class="ws-tag px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-[11px] font-medium transition">Electrical / Battery</button>
+              <button type="button" class="ws-tag px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-[11px] font-medium transition">Body / Tinkering</button>
+            </div>
+            <textarea id="wsRemark" rows="2" placeholder="Add workshop remarks, parts replaced, km reading, or mechanic name..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold transition flex items-center gap-2">
+              <i data-lucide="wrench" class="w-4 h-4"></i>
+              <span id="wsSubmitLabel">Save Workshop Expense</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="space-y-2.5">
+        <h3 class="text-sm font-bold text-slate-800">Workshop History (<span id="wsCount">0</span>)</h3>
+        <div id="workshopList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: PERIODICAL STATEMENTS -->
+    <section id="sec-statements" class="hidden space-y-4">
+      <!-- Statement Filter Controls -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 no-print space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-emerald-500 inline-block"></span>
+            Periodical Statement Generator
+          </h2>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="btnStmtWhatsApp" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+              <span>WhatsApp</span>
+            </button>
+            <button id="btnStmtCsv" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export CSV</span>
+            </button>
+            <button id="btnStmtPrint" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              <span>Print / PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="stmtVehicle" class="block text-xs font-medium text-slate-600 mb-1">Vehicle Scope</label>
+            <select id="stmtVehicle" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="19">19 Seater Only</option>
+              <option value="26">26 Seater Only</option>
+              <option value="all">Combined (19 + 26 Seater)</option>
+            </select>
+          </div>
+          <div>
+            <label for="stmtPreset" class="block text-xs font-medium text-slate-600 mb-1">Period Preset</label>
+            <select id="stmtPreset" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="this_month">This Month</option>
+              <option value="last_month">Last Month</option>
+              <option value="this_quarter">This Quarter</option>
+              <option value="last_quarter">Last Quarter</option>
+              <option value="this_fy">This Financial Year (Apr–Mar)</option>
+              <option value="all_time">All Time</option>
+              <option value="custom">Custom Date Range</option>
+            </select>
+          </div>
+          <div>
+            <label for="stmtFrom" class="block text-xs font-medium text-slate-600 mb-1">From Date</label>
+            <input id="stmtFrom" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="stmtTo" class="block text-xs font-medium text-slate-600 mb-1">To Date</label>
+            <input id="stmtTo" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Statement Output Report -->
+      <div id="statementReport" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5 print-break">
+        <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-3">
+          <div>
+            <h3 id="stmtReportTitle" class="text-base sm:text-lg font-bold text-slate-900">Periodical Statement — 19 Seater</h3>
+            <p id="stmtReportRange" class="text-xs text-slate-500">Period: All Time</p>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] uppercase tracking-wide text-slate-400 block">Net Profit / Balance</span>
+            <span id="stmtNetBig" class="text-xl font-bold text-emerald-700">₹0</span>
+          </div>
+        </div>
+
+        <!-- Summary Cards inside Statement -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div class="rounded-xl bg-emerald-50 border border-emerald-100 p-3">
+            <span class="text-[11px] font-medium text-emerald-700 block">Trip Income</span>
+            <span id="stmtIncome" class="text-sm sm:text-base font-bold text-emerald-900">₹0</span>
+          </div>
+          <div class="rounded-xl bg-rose-50 border border-rose-100 p-3">
+            <span class="text-[11px] font-medium text-rose-700 block">Trip Expenses</span>
+            <span id="stmtTripExp" class="text-sm sm:text-base font-bold text-rose-900">₹0</span>
+          </div>
+          <div class="rounded-xl bg-indigo-50 border border-indigo-100 p-3">
+            <span class="text-[11px] font-medium text-indigo-700 block">Tax, Ins. &amp; Chalan</span>
+            <span id="stmtAddExp" class="text-sm sm:text-base font-bold text-indigo-900">₹0</span>
+          </div>
+          <div class="rounded-xl bg-orange-50 border border-orange-100 p-3">
+            <span class="text-[11px] font-medium text-orange-700 block">Workshop</span>
+            <span id="stmtWsExp" class="text-sm sm:text-base font-bold text-orange-900">₹0</span>
+          </div>
+          <div class="col-span-2 sm:col-span-1 rounded-xl bg-slate-100 border border-slate-200 p-3">
+            <span class="text-[11px] font-medium text-slate-600 block">Total Expenses</span>
+            <span id="stmtTotalExp" class="text-sm sm:text-base font-bold text-slate-900">₹0</span>
+          </div>
+        </div>
+
+        <!-- Chart + Category Breakdown -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <div class="relative h-64 w-full bg-slate-50 rounded-xl p-3 border border-slate-100">
+            <canvas id="stmtChart"></canvas>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 font-semibold">Expense Head</th>
+                  <th class="py-2 font-semibold text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="stmtBreakdownBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Itemized Statement Entries -->
+        <div>
+          <h4 class="text-xs sm:text-sm font-bold text-slate-800 mb-2">Itemized Ledger (<span id="stmtEntryCount">0</span> entries)</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600">
+                  <th class="py-2 px-2.5 rounded-l-lg font-semibold">Date</th>
+                  <th class="py-2 px-2.5 font-semibold">Vehicle</th>
+                  <th class="py-2 px-2.5 font-semibold">Type</th>
+                  <th class="py-2 px-2.5 font-semibold">Details / Remarks</th>
+                  <th class="py-2 px-2.5 font-semibold text-right">Income</th>
+                  <th class="py-2 px-2.5 rounded-r-lg font-semibold text-right">Expense</th>
+                </tr>
+              </thead>
+              <tbody id="stmtLedgerBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- WhatsApp Share Modal -->
+  <div id="waModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-xl p-5 space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="message-circle" class="w-5 h-5 text-emerald-600"></i>
+          <span id="waModalTitle">Send Trip Balance to WhatsApp</span>
+        </h3>
+        <button id="btnCloseWaModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div>
+        <label for="waPhone" class="block text-xs font-medium text-slate-600 mb-1">Recipient WhatsApp Number (Optional — leave blank to pick in WhatsApp)</label>
+        <input id="waPhone" type="tel" placeholder="e.g. 919876543210" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+      <div>
+        <label for="waMessage" class="block text-xs font-medium text-slate-600 mb-1">Message Preview (Editable)</label>
+        <textarea id="waMessage" rows="9" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+      </div>
+      <div class="flex flex-wrap gap-2 pt-1">
+        <a id="btnOpenWaLink" href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold text-center flex items-center justify-center gap-2 transition">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>Open WhatsApp</span>
+        </a>
+        <button id="btnCopyWaMsg" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>Copy</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup / Reset Modal -->
+  <div id="dataModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Data Backup &amp; Reset</h3>
+        <button id="btnCloseDataModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600">All entries are saved automatically in your browser on this device. Export a JSON backup to move data to another phone or clear sample entries to start fresh.</p>
+      <div class="space-y-2">
+        <button id="btnExportJson" type="button" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold flex items-center justify-center gap-2 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Download JSON Backup</span>
+        </button>
+        <label class="w-full px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span>Restore from JSON Backup</span>
+          <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="btnClearAllData" type="button" class="w-full px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-semibold flex items-center justify-center gap-2 transition">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>Clear All Records (Start Fresh)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-page Delete Confirmation Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5 space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirmBody" class="text-xs sm:text-sm text-slate-600">Are you sure?</p>
+      <div class="flex justify-end gap-2">
+        <button id="btnConfirmCancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Cancel</button>
+        <button id="btnConfirmOk" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Android Bottom Navigation Bar (Mobile) -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] safe-bottom no-print" aria-label="Mobile Navigation">
+    <div class="grid grid-cols-4">
+      <button data-section="trips" type="button" class="section-tab-mobile py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-amber-700">
+        <i data-lucide="route" class="w-5 h-5"></i>
+        <span>Trips</span>
+      </button>
+      <button data-section="additional" type="button" class="section-tab-mobile py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-500">
+        <i data-lucide="file-text" class="w-5 h-5"></i>
+        <span>Tax &amp; Ins.</span>
+      </button>
+      <button data-section="workshop" type="button" class="section-tab-mobile py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-500">
+        <i data-lucide="wrench" class="w-5 h-5"></i>
+        <span>Workshop</span>
+      </button>
+      <button data-section="statements" type="button" class="section-tab-mobile py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-500">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <span>Statements</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-20 sm:bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg no-print"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'traveller_accounts_v1';
+      const todayISO = () => {
+        const d = new Date();
+        const off = d.getTimezoneOffset();
+        return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+      };
+
+      const defaultSeed = () => {
+        const now = new Date();
+        const ym = now.toISOString().slice(0, 7);
+        return {
+          activeVehicle: '19',
+          activeSection: 'trips',
+          trips: [
+            {
+              id: 't1',
+              vehicle: '19',
+              date: ym + '-08',
+              route: 'Thrissur – Munnar (2 Days)',
+              party: 'St. Thomas College Group · Driver: Ravi',
+              income: 18500,
+              diesel: 5400,
+              salary: 2500,
+              toll: 420,
+              permit: 0,
+              other: 350
+            },
+            {
+              id: 't2',
+              vehicle: '19',
+              date: ym + '-15',
+              route: 'Kadangode – Wayanad',
+              party: 'Family Tour · Driver: Ajeesh',
+              income: 16000,
+              diesel: 4600,
+              salary: 2000,
+              toll: 380,
+              permit: 0,
+              other: 200
+            },
+            {
+              id: 't3',
+              vehicle: '26',
+              date: ym + '-11',
+              route: 'Thrissur – Mysore – Ooty (3 Days)',
+              party: 'Wedding Party · Driver: Athul',
+              income: 38000,
+              diesel: 11200,
+              salary: 4500,
+              toll: 1250,
+              permit: 500,
+              other: 800
+            }
+          ],
+          additional: [
+            {
+              id: 'a1',
+              vehicle: '19',
+              date: ym + '-05',
+              category: 'Quarterly Tax',
+              amount: 6750,
+              remark: 'Q3 Kerala Motor Vehicle Tax'
+            },
+            {
+              id: 'a2',
+              vehicle: '26',
+              date: ym + '-12',
+              category: 'Chalan Payment',
+              amount: 1000,
+              remark: 'MVD e-Chalan #KL08-4491'
+            },
+            {
+              id: 'a3',
+              vehicle: '19',
+              date: ym + '-14',
+              category: 'Welfare',
+              amount: 900,
+              remark: 'Motor Workers Welfare Fund'
+            }
+          ],
+          workshop: [
+            {
+              id: 'w1',
+              vehicle: '19',
+              date: ym + '-10',
+              workType: 'Periodic Service',
+              amount: 4850,
+              remark: 'Oil & Filter, grease check at 1,42,300 km'
+            },
+            {
+              id: 'w2',
+              vehicle: '26',
+              date: ym + '-18',
+              workType: 'AC & Brake Work',
+              amount: 7200,
+              remark: 'AC Service, rear brake liner replaced'
+            }
+          ]
+        };
+      };
+
+      let state = loadState();
+      let stmtChartInstance = null;
+      let pendingConfirmAction = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.trips)) return parsed;
+          }
+        } catch (e) {}
+        return defaultSeed();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      const fmtINR = (n) => {
+        const num = Number(n) || 0;
+        const sign = num < 0 ? '-' : '';
+        return sign + '₹' + Math.abs(Math.round(num)).toLocaleString('en-IN');
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function openConfirm(title, body, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmBody').textContent = body;
+        pendingConfirmAction = onConfirm;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.add('hidden');
+        pendingConfirmAction = null;
+      }
+
+      function tripExpenseTotal(t) {
+        return (Number(t.diesel) || 0) + (Number(t.salary) || 0) + (Number(t.toll) || 0) + (Number(t.permit) || 0) + (Number(t.other) || 0);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function updateLiveTripBalance() {
+        const inc = Number(document.getElementById('tripIncome').value) || 0;
+        const exp = (Number(document.getElementById('expDiesel').value) || 0) +
+          (Number(document.getElementById('expSalary').value) || 0) +
+          (Number(document.getElementById('expToll').value) || 0) +
+          (Number(document.getElementById('expPermit').value) || 0) +
+          (Number(document.getElementById('expOther').value) || 0);
+        const bal = inc - exp;
+        document.getElementById('liveTripTotalExp').textContent = 'Exp: ' + fmtINR(exp);
+        const balEl = document.getElementById('liveTripBalance');
+        balEl.textContent = fmtINR(bal);
+        balEl.className = 'text-base sm:text-lg font-bold ' + (bal >= 0 ? 'text-emerald-700' : 'text-rose-600');
+      }
+
+      function resetTripForm() {
+        document.getElementById('tripForm').reset();
+        document.getElementById('tripEditId').value = '';
+        document.getElementById('tripDate').value = todayISO();
+        document.getElementById('tripSubmitLabel').textContent = 'Save Trip';
+        document.getElementById('btnCancelTripEdit').classList.add('hidden');
+        updateLiveTripBalance();
+      }
+
+      function resetAddForm() {
+        document.getElementById('additionalForm').reset();
+        document.getElementById('addEditId').value = '';
+        document.getElementById('addDate').value = todayISO();
+        document.getElementById('addSubmitLabel').textContent = 'Save Additional Expense';
+        document.getElementById('btnCancelAddEdit').classList.add('hidden');
+      }
+
+      function resetWsForm() {
+        document.getElementById('workshopForm').reset();
+        document.getElementById('wsEditId').value = '';
+        document.getElementById('wsDate').value = todayISO();
+        document.getElementById('wsSubmitLabel').textContent = 'Save Workshop Expense';
+        document.getElementById('btnCancelWsEdit').classList.add('hidden');
+      }
+
+      function renderAll() {
+        const vLabel = state.activeVehicle === '19' ? '19 Seater' : '26 Seater';
+        document.querySelectorAll('.active-vehicle-label').forEach((el) => { el.textContent = vLabel; });
+
+        // Tabs styling
+        const tab19 = document.getElementById('tab19');
+        const tab26 = document.getElementById('tab26');
+        if (state.activeVehicle === '19') {
+          tab19.className = 'vehicle-tab py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 bg-amber-500 text-slate-950 shadow-sm';
+          tab26.className = 'vehicle-tab py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-slate-700/60';
+          tab19.setAttribute('aria-selected', 'true');
+          tab26.setAttribute('aria-selected', 'false');
+        } else {
+          tab26.className = 'vehicle-tab py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 bg-amber-500 text-slate-950 shadow-sm';
+          tab19.className = 'vehicle-tab py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-slate-700/60';
+          tab26.setAttribute('aria-selected', 'true');
+          tab19.setAttribute('aria-selected', 'false');
+        }
+
+        // Section tabs (desktop & Android bottom nav)
+        document.querySelectorAll('.section-tab, .section-tab-mobile').forEach((btn) => {
+          const active = btn.dataset.section === state.activeSection;
+          btn.className = 'section-tab flex-1 min-w-[82px] py-2.5 px-2 text-xs sm:text-sm font-semibold border-b-2 flex items-center justify-center gap-1.5 whitespace-nowrap ' +
+            (active ? 'border-amber-500 text-amber-700' : 'border-transparent text-slate-500 hover:text-slate-800');
+        });
+        document.querySelectorAll('.section-tab-mobile').forEach((btn) => {
+          const active = btn.dataset.section === state.activeSection;
+          btn.className = 'section-tab-mobile py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-[11px] ' +
+            (active ? 'font-semibold text-amber-700 bg-amber-50/70' : 'font-medium text-slate-500');
+        });
+
+        ['trips', 'additional', 'workshop', 'statements'].forEach((sec) => {
+          document.getElementById('sec-' + sec).classList.toggle('hidden', state.activeSection !== sec);
+        });
+
+        renderKPIs();
+        renderTrips();
+        renderAdditional();
+        renderWorkshop();
+        if (state.activeSection === 'statements') renderStatement();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderKPIs() {
+        const v = state.activeVehicle;
+        const trips = state.trips.filter((t) => t.vehicle === v);
+        const add = state.additional.filter((a) => a.vehicle === v);
+        const ws = state.workshop.filter((w) => w.vehicle === v);
+
+        const inc = trips.reduce((s, t) => s + (Number(t.income) || 0), 0);
+        const tExp = trips.reduce((s, t) => s + tripExpenseTotal(t), 0);
+        const extraExp = add.reduce((s, a) => s + (Number(a.amount) || 0), 0) + ws.reduce((s, w) => s + (Number(w.amount) || 0), 0);
+        const net = inc - tExp - extraExp;
+
+        document.getElementById('kpiIncome').textContent = fmtINR(inc);
+        document.getElementById('kpiTripExp').textContent = fmtINR(tExp);
+        document.getElementById('kpiExtraExp').textContent = fmtINR(extraExp);
+        const netEl = document.getElementById('kpiNet');
+        netEl.textContent = fmtINR(net);
+        netEl.className = 'text-base sm:text-lg font-bold mt-0.5 ' + (net >= 0 ? 'text-emerald-700' : 'text-rose-600');
+      }
+
+      function renderTrips() {
+        const q = (document.getElementById('tripSearch').value || '').trim().toLowerCase();
+        const items = state.trips
+          .filter((t) => t.vehicle === state.activeVehicle)
+          .filter((t) => !q || (t.route || '').toLowerCase().includes(q) || (t.party || '').toLowerCase().includes(q))
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        document.getElementById('tripCount').textContent = items.length;
+        const container = document.getElementById('tripList');
+        if (!items.length) {
+          container.innerHTML = '<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs sm:text-sm text-slate-500">No trips recorded for this vehicle yet. Add your first trip above.</div>';
+          return;
+        }
+
+        container.innerHTML = items.map((t) => {
+          const exp = tripExpenseTotal(t);
+          const bal = (Number(t.income) || 0) - exp;
+          const balColor = bal >= 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-rose-700 bg-rose-50 border-rose-200';
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-2.5">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${escapeHtml(t.date)}</span>
+                    <h4 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(t.route)}</h4>
+                  </div>
+                  ${t.party ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHtml(t.party)}</p>` : ''}
+                </div>
+                <div class="px-2.5 py-1 rounded-xl border text-xs sm:text-sm font-bold ${balColor}">
+                  Balance: ${fmtINR(bal)}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-[11px] bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                <div><span class="text-slate-400 block">Income</span><span class="font-semibold text-emerald-700">${fmtINR(t.income)}</span></div>
+                <div><span class="text-slate-400 block">Diesel</span><span class="font-semibold text-slate-800">${fmtINR(t.diesel)}</span></div>
+                <div><span class="text-slate-400 block">Salary</span><span class="font-semibold text-slate-800">${fmtINR(t.salary)}</span></div>
+                <div><span class="text-slate-400 block">Toll</span><span class="font-semibold text-slate-800">${fmtINR(t.toll)}</span></div>
+                <div><span class="text-slate-400 block">Permit</span><span class="font-semibold text-slate-800">${fmtINR(t.permit)}</span></div>
+                <div><span class="text-slate-400 block">Other</span><span class="font-semibold text-slate-800">${fmtINR(t.other)}</span></div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <span class="text-xs text-slate-500">Total Trip Expenses: <strong class="text-slate-800">${fmtINR(exp)}</strong></span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-action="wa-trip" data-id="${escapeHtml(t.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    <span>WhatsApp Balance</span>
+                  </button>
+                  <button type="button" data-action="edit-trip" data-id="${escapeHtml(t.id)}" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="Edit">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" data-action="del-trip" data-id="${escapeHtml(t.id)}" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600" title="Delete">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAdditional() {
+        const items = state.additional
+          .filter((a) => a.vehicle === state.activeVehicle)
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        document.getElementById('addCount').textContent = items.length;
+        const container = document.getElementById('additionalList');
+        if (!items.length) {
+          container.innerHTML = '<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs sm:text-sm text-slate-500">No tax, welfare, or chalan entries recorded yet.</div>';
+          return;
+        }
+        container.innerHTML = items.map((a) => `
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">${escapeHtml(a.date)}</span>
+                <span class="text-sm font-bold text-slate-900">${escapeHtml(a.category)}</span>
+              </div>
+              ${a.remark ? `<p class="text-xs text-slate-500 mt-1">${escapeHtml(a.remark)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-rose-600">${fmtINR(a.amount)}</span>
+              <button type="button" data-action="edit-add" data-id="${escapeHtml(a.id)}" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="Edit">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-action="del-add" data-id="${escapeHtml(a.id)}" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600" title="Delete">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderWorkshop() {
+        const items = state.workshop
+          .filter((w) => w.vehicle === state.activeVehicle)
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        document.getElementById('wsCount').textContent = items.length;
+        const container = document.getElementById('workshopList');
+        if (!items.length) {
+          container.innerHTML = '<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs sm:text-sm text-slate-500">No workshop expenses recorded yet.</div>';
+          return;
+        }
+        container.innerHTML = items.map((w) => `
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-orange-50 text-orange-700">${escapeHtml(w.date)}</span>
+                <span class="text-sm font-bold text-slate-900">${escapeHtml(w.workType)}</span>
+              </div>
+              ${w.remark ? `<p class="text-xs text-slate-600 mt-1 bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100">${escapeHtml(w.remark)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-bold text-rose-600">${fmtINR(w.amount)}</span>
+              <button type="button" data-action="edit-ws" data-id="${escapeHtml(w.id)}" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="Edit">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-action="del-ws" data-id="${escapeHtml(w.id)}" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600" title="Delete">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function applyPresetDates() {
+        const preset = document.getElementById('stmtPreset').value;
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = now.getMonth();
+        const pad = (n) => String(n).padStart(2, '0');
+        const iso = (dt) => `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+
+        let from = '';
+        let to = '';
+        if (preset === 'this_month') {
+          from = iso(new Date(y, m, 1));
+          to = iso(new Date(y, m + 1, 0));
+        } else if (preset === 'last_month') {
+          from = iso(new Date(y, m - 1, 1));
+          to = iso(new Date(y, m, 0));
+        } else if (preset === 'this_quarter') {
+          const qStart = Math.floor(m / 3) * 3;
+          from = iso(new Date(y, qStart, 1));
+          to = iso(new Date(y, qStart + 3, 0));
+        } else if (preset === 'last_quarter') {
+          const qStart = Math.floor(m / 3) * 3 - 3;
+          from = iso(new Date(y, qStart, 1));
+          to = iso(new Date(y, qStart + 3, 0));
+        } else if (preset === 'this_fy') {
+          const fyStartYear = m >= 3 ? y : y - 1;
+          from = `${fyStartYear}-04-01`;
+          to = `${fyStartYear + 1}-03-31`;
+        } else if (preset === 'all_time') {
+          from = '';
+          to = '';
+        } else {
+          return;
+        }
+        document.getElementById('stmtFrom').value = from;
+        document.getElementById('stmtTo').value = to;
+      }
+
+      function getStatementData() {
+        const scope = document.getElementById('stmtVehicle').value;
+        const from = document.getElementById('stmtFrom').value;
+        const to = document.getElementById('stmtTo').value;
+        const matchV = (v) => scope === 'all' || v === scope;
+        const matchDate = (d) => (!from || d >= from) && (!to || d <= to);
+
+        const trips = state.trips.filter((t) => matchV(t.vehicle) && matchDate(t.date));
+        const additional = state.additional.filter((a) => matchV(a.vehicle) && matchDate(a.date));
+        const workshop = state.workshop.filter((w) => matchV(w.vehicle) && matchDate(w.date));
+
+        const totals = {
+          income: trips.reduce((s, t) => s + (Number(t.income) || 0), 0),
+          diesel: trips.reduce((s, t) => s + (Number(t.diesel) || 0), 0),
+          salary: trips.reduce((s, t) => s + (Number(t.salary) || 0), 0),
+          toll: trips.reduce((s, t) => s + (Number(t.toll) || 0), 0),
+          permit: trips.reduce((s, t) => s + (Number(t.permit) || 0), 0),
+          other: trips.reduce((s, t) => s + (Number(t.other) || 0), 0),
+          additional: additional.reduce((s, a) => s + (Number(a.amount) || 0), 0),
+          workshop: workshop.reduce((s, w) => s + (Number(w.amount) || 0), 0)
+        };
+        totals.tripExp = totals.diesel + totals.salary + totals.toll + totals.permit + totals.other;
+        totals.totalExp = totals.tripExp + totals.additional + totals.workshop;
+        totals.net = totals.income - totals.totalExp;
+
+        const ledger = [
+          ...trips.map((t) => ({
+            date: t.date,
+            vehicle: t.vehicle + ' Seater',
+            type: 'Trip',
+            detail: t.route + (t.party ? ' (' + t.party + ')' : ''),
+            income: Number(t.income) || 0,
+            expense: tripExpenseTotal(t)
+          })),
+          ...additional.map((a) => ({
+            date: a.date,
+            vehicle: a.vehicle + ' Seater',
+            type: a.category,
+            detail: a.remark || '—',
+            income: 0,
+            expense: Number(a.amount) || 0
+          })),
+          ...workshop.map((w) => ({
+            date: w.date,
+            vehicle: w.vehicle + ' Seater',
+            type: 'Workshop',
+            detail: w.workType + (w.remark ? ' — ' + w.remark : ''),
+            income: 0,
+            expense: Number(w.amount) || 0
+          }))
+        ].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        return { scope, from, to, trips, additional, workshop, totals, ledger };
+      }
+
+      function renderStatement() {
+        const data = getStatementData();
+        const scopeLabel = data.scope === 'all' ? 'Combined (19 & 26 Seater)' : data.scope + ' Seater';
+        const rangeLabel = (data.from || data.to) ? `${data.from || 'Start'} to ${data.to || 'Today'}` : 'All Time';
+
+        document.getElementById('stmtReportTitle').textContent = 'Periodical Statement — ' + scopeLabel;
+        document.getElementById('stmtReportRange').textContent = `Period: ${rangeLabel} · ${data.trips.length} Trips`;
+
+        const netBig = document.getElementById('stmtNetBig');
+        netBig.textContent = fmtINR(data.totals.net);
+        netBig.className = 'text-xl font-bold ' + (data.totals.net >= 0 ? 'text-emerald-700' : 'text-rose-600');
+
+        document.getElementById('stmtIncome').textContent = fmtINR(data.totals.income);
+        document.getElementById('stmtTripExp').textContent = fmtINR(data.totals.tripExp);
+        document.getElementById('stmtAddExp').textContent = fmtINR(data.totals.additional);
+        document.getElementById('stmtWsExp').textContent = fmtINR(data.totals.workshop);
+        document.getElementById('stmtTotalExp').textContent = fmtINR(data.totals.totalExp);
+
+        const rows = [
+          ['Diesel', data.totals.diesel],
+          ['Salary', data.totals.salary],
+          ['Toll', data.totals.toll],
+          ['Permit', data.totals.permit],
+          ['Other Trip Expenses', data.totals.other],
+          ['Tax / Insurance / Welfare / Chalan', data.totals.additional],
+          ['Workshop & Maintenance', data.totals.workshop]
+        ];
+
+        document.getElementById('stmtBreakdownBody').innerHTML = rows.map(([label, val]) => `
+          <tr>
+            <td class="py-2 text-slate-700">${escapeHtml(label)}</td>
+            <td class="py-2 text-right font-semibold text-slate-900">${fmtINR(val)}</td>
+          </tr>
+        `).join('') + `
+          <tr class="border-t-2 border-slate-300 bg-slate-50">
+            <td class="py-2 font-bold text-slate-900">Grand Total Expenses</td>
+            <td class="py-2 text-right font-bold text-rose-700">${fmtINR(data.totals.totalExp)}</td>
+          </tr>
+        `;
+
+        document.getElementById('stmtEntryCount').textContent = data.ledger.length;
+        const ledgerBody = document.getElementById('stmtLedgerBody');
+        if (!data.ledger.length) {
+          ledgerBody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">No entries match the selected period.</td></tr>';
+        } else {
+          ledgerBody.innerHTML = data.ledger.map((r) => `
+            <tr>
+              <td class="py-2 px-2.5 whitespace-nowrap text-slate-600">${escapeHtml(r.date)}</td>
+              <td class="py-2 px-2.5 whitespace-nowrap font-medium text-slate-800">${escapeHtml(r.vehicle)}</td>
+              <td class="py-2 px-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${escapeHtml(r.type)}</span></td>
+              <td class="py-2 px-2.5 text-slate-700">${escapeHtml(r.detail)}</td>
+              <td class="py-2 px-2.5 text-right font-semibold text-emerald-700">${r.income ? fmtINR(r.income) : '—'}</td>
+              <td class="py-2 px-2.5 text-right font-semibold text-rose-600">${r.expense ? fmtINR(r.expense) : '—'}</td>
+            </tr>
+          `).join('');
+        }
+
+        // Chart.js
+        const ctx = document.getElementById('stmtChart').getContext('2d');
+        if (stmtChartInstance) stmtChartInstance.destroy();
+        stmtChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Income', 'Diesel', 'Salary', 'Toll/Permit', 'Tax/Ins/Chalan', 'Workshop'],
+            datasets: [{
+              label: 'Amount (₹)',
+              data: [
+                data.totals.income,
+                data.totals.diesel,
+                data.totals.salary,
+                data.totals.toll + data.totals.permit + data.totals.other,
+                data.totals.additional,
+                data.totals.workshop
+              ],
+              backgroundColor: ['#059669', '#e11d48', '#f59e0b', '#64748b', '#4f46e5', '#ea580c'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { font: { size: 10 } } },
+              x: { ticks: { font: { size: 10 } } }
+            }
+          }
+        });
+      }
+
+      function buildTripWhatsAppText(t) {
+        const exp = tripExpenseTotal(t);
+        const bal = (Number(t.income) || 0) - exp;
+        const lines = [
+          `*TRIP BALANCE STATEMENT*`,
+          `Vehicle: *${t.vehicle} Seater Traveller*`,
+          `Date: ${t.date}`,
+          `Route: ${t.route}`,
+          t.party ? `Note: ${t.party}` : null,
+          `-------------------------`,
+          `Trip Income: ${fmtINR(t.income)}`,
+          ``,
+          `*Expenses:*`,
+          `• Diesel: ${fmtINR(t.diesel)}`,
+          `• Salary: ${fmtINR(t.salary)}`,
+          `• Toll: ${fmtINR(t.toll)}`,
+          `• Permit: ${fmtINR(t.permit)}`,
+          `• Other: ${fmtINR(t.other)}`,
+          `Total Expenses: ${fmtINR(exp)}`,
+          `-------------------------`,
+          `*Net Trip Balance: ${fmtINR(bal)}*`
+        ].filter((x) => x !== null);
+        return lines.join('\n');
+      }
+
+      function buildStatementWhatsAppText(data) {
+        const scopeLabel = data.scope === 'all' ? '19 & 26 Seater (Combined)' : data.scope + ' Seater';
+        const rangeLabel = (data.from || data.to) ? `${data.from || 'Start'} to ${data.to || 'Today'}` : 'All Time';
+        return [
+          `*PERIODICAL STATEMENT*`,
+          `Vehicle: *${scopeLabel}*`,
+          `Period: ${rangeLabel} (${data.trips.length} Trips)`,
+          `-------------------------`,
+          `Total Trip Income: ${fmtINR(data.totals.income)}`,
+          `• Trip Expenses: ${fmtINR(data.totals.tripExp)}`,
+          `  (Diesel ${fmtINR(data.totals.diesel)}, Salary ${fmtINR(data.totals.salary)}, Toll ${fmtINR(data.totals.toll)}, Permit ${fmtINR(data.totals.permit)}, Other ${fmtINR(data.totals.other)})`,
+          `• Tax / Insurance / Welfare / Chalan: ${fmtINR(data.totals.additional)}`,
+          `• Workshop Expenses: ${fmtINR(data.totals.workshop)}`,
+          `Grand Total Expenses: ${fmtINR(data.totals.totalExp)}`,
+          `-------------------------`,
+          `*Net Balance: ${fmtINR(data.totals.net)}*`
+        ].join('\n');
+      }
+
+      function openWaModal(title, message) {
+        document.getElementById('waModalTitle').textContent = title;
+        document.getElementById('waMessage').value = message;
+        updateWaHref();
+        document.getElementById('waModal').classList.remove('hidden');
+      }
+
+      function updateWaHref() {
+        const phone = (document.getElementById('waPhone').value || '').replace(/\D/g, '');
+        const msg = encodeURIComponent(document.getElementById('waMessage').value || '');
+        const base = phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
+        document.getElementById('btnOpenWaLink').href = base;
+      }
+
+      function exportStatementCSV() {
+        const data = getStatementData();
+        const headers = ['Date', 'Vehicle', 'Type', 'Details', 'Income (INR)', 'Expense (INR)'];
+        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [
+          headers.map(esc).join(','),
+          ...data.ledger.map((r) => [r.date, r.vehicle, r.type, r.detail, r.income, r.expense].map(esc).join(',')),
+          '',
+          ['Summary', '', 'Total Income', '', data.totals.income, ''].map(esc).join(','),
+          ['Summary', '', 'Total Expenses', '', '', data.totals.totalExp].map(esc).join(','),
+          ['Summary', '', 'Net Balance', '', data.totals.net, ''].map(esc).join(',')
+        ];
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `traveller_statement_${data.scope}_${todayISO()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('CSV statement downloaded');
+      }
+
+      // Event Listeners
+      document.getElementById('tab19').addEventListener('click', () => {
+        state.activeVehicle = '19';
+        saveState();
+        renderAll();
+      });
+      document.getElementById('tab26').addEventListener('click', () => {
+        state.activeVehicle = '26';
+        saveState();
+        renderAll();
+      });
+
+      document.querySelectorAll('.section-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeSection = btn.dataset.section;
+          if (state.activeSection === 'statements') {
+            document.getElementById('stmtVehicle').value = state.activeVehicle;
+          }
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.trip-exp-input, #tripIncome').forEach((inp) => {
+        inp.addEventListener('input', updateLiveTripBalance);
+      });
+
+      document.getElementById('tripForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('tripEditId').value;
+        const entry = {
+          id: editId || 't_' + Date.now(),
+          vehicle: state.activeVehicle,
+          date: document.getElementById('tripDate').value,
+          route: document.getElementById('tripRoute').value.trim(),
+          party: document.getElementById('tripParty').value.trim(),
+          income: Number(document.getElementById('tripIncome').value) || 0,
+          diesel: Number(document.getElementById('expDiesel').value) || 0,
+          salary: Number(document.getElementById('expSalary').value) || 0,
+          toll: Number(document.getElementById('expToll').value) || 0,
+          permit: Number(document.getElementById('expPermit').value) || 0,
+          other: Number(document.getElementById('expOther').value) || 0
+        };
+        if (editId) {
+          const idx = state.trips.findIndex((t) => t.id === editId);
+          if (idx > -1) state.trips[idx] = entry;
+          showToast('Trip updated');
+        } else {
+          state.trips.push(entry);
+          showToast('Trip saved');
+        }
+        saveState();
+        resetTripForm();
+        renderAll();
+      });
+
+      document.getElementById('btnClearTripForm').addEventListener('click', resetTripForm);
+      document.getElementById('btnCancelTripEdit').addEventListener('click', resetTripForm);
+      document.getElementById('tripSearch').addEventListener('input', renderTrips);
+
+      document.getElementById('additionalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('addEditId').value;
+        const entry = {
+          id: editId || 'a_' + Date.now(),
+          vehicle: state.activeVehicle,
+          date: document.getElementById('addDate').value,
+          category: document.getElementById('addCategory').value,
+          amount: Number(document.getElementById('addAmount').value) || 0,
+          remark: document.getElementById('addRemark').value.trim()
+        };
+        if (editId) {
+          const idx = state.additional.findIndex((a) => a.id === editId);
+          if (idx > -1) state.additional[idx] = entry;
+          showToast('Additional expense updated');
+        } else {
+          state.additional.push(entry);
+          showToast('Additional expense saved');
+        }
+        saveState();
+        resetAddForm();
+        renderAll();
+      });
+      document.getElementById('btnCancelAddEdit').addEventListener('click', resetAddForm);
+
+      document.querySelectorAll('.ws-tag').forEach((tagBtn) => {
+        tagBtn.addEventListener('click', () => {
+          const ta = document.getElementById('wsRemark');
+          const txt = tagBtn.textContent.trim();
+          ta.value = ta.value.trim() ? ta.value.trim() + ', ' + txt : txt;
+          ta.focus();
+        });
+      });
+
+      document.getElementById('workshopForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('wsEditId').value;
+        const entry = {
+          id: editId || 'w_' + Date.now(),
+          vehicle: state.activeVehicle,
+          date: document.getElementById('wsDate').value,
+          workType: document.getElementById('wsWorkType').value.trim(),
+          amount: Number(document.getElementById('wsAmount').value) || 0,
+          remark: document.getElementById('wsRemark').value.trim()
+        };
+        if (editId) {
+          const idx = state.workshop.findIndex((w) => w.id === editId);
+          if (idx > -1) state.workshop[idx] = entry;
+          showToast('Workshop expense updated');
+        } else {
+          state.workshop.push(entry);
+          showToast('Workshop expense saved');
+        }
+        saveState();
+        resetWsForm();
+        renderAll();
+      });
+      document.getElementById('btnCancelWsEdit').addEventListener('click', resetWsForm);
+
+      // Delegated list actions
+      document.body.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === 'wa-trip') {
+          const t = state.trips.find((x) => x.id === id);
+          if (t) openWaModal('Send Trip Balance to WhatsApp', buildTripWhatsAppText(t));
+        } else if (action === 'edit-trip') {
+          const t = state.trips.find((x) => x.id === id);
+          if (!t) return;
+          document.getElementById('tripEditId').value = t.id;
+          document.getElementById('tripDate').value = t.date;
+          document.getElementById('tripRoute').value = t.route;
+          document.getElementById('tripParty').value = t.party || '';
+          document.getElementById('tripIncome').value = t.income;
+          document.getElementById('expDiesel').value = t.diesel;
+          document.getElementById('expSalary').value = t.salary;
+          document.getElementById('expToll').value = t.toll;
+          document.getElementById('expPermit').value = t.permit;
+          document.getElementById('expOther').value = t.other;
+          document.getElementById('tripSubmitLabel').textContent = 'Update Trip';
+          document.getElementById('btnCancelTripEdit').classList.remove('hidden');
+          updateLiveTripBalance();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (action === 'del-trip') {
+          openConfirm('Delete Trip', 'Remove this trip record permanently?', () => {
+            state.trips = state.trips.filter((x) => x.id !== id);
+            saveState();
+            renderAll();
+            showToast('Trip deleted');
+          });
+        } else if (action === 'edit-add') {
+          const a = state.additional.find((x) => x.id === id);
+          if (!a) return;
+          document.getElementById('addEditId').value = a.id;
+          document.getElementById('addDate').value = a.date;
+          document.getElementById('addCategory').value = a.category;
+          document.getElementById('addAmount').value = a.amount;
+          document.getElementById('addRemark').value = a.remark || '';
+          document.getElementById('addSubmitLabel').textContent = 'Update Expense';
+          document.getElementById('btnCancelAddEdit').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (action === 'del-add') {
+          openConfirm('Delete Additional Expense', 'Remove this expense entry?', () => {
+            state.additional = state.additional.filter((x) => x.id !== id);
+            saveState();
+            renderAll();
+            showToast('Entry deleted');
+          });
+        } else if (action === 'edit-ws') {
+          const w = state.workshop.find((x) => x.id === id);
+          if (!w) return;
+          document.getElementById('wsEditId').value = w.id;
+          document.getElementById('wsDate').value = w.date;
+          document.getElementById('wsWorkType').value = w.workType;
+          document.getElementById('wsAmount').value = w.amount;
+          document.getElementById('wsRemark').value = w.remark || '';
+          document.getElementById('wsSubmitLabel').textContent = 'Update Workshop Expense';
+          document.getElementById('btnCancelWsEdit').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (action === 'del-ws') {
+          openConfirm('Delete Workshop Expense', 'Remove this workshop entry?', () => {
+            state.workshop = state.workshop.filter((x) => x.id !== id);
+            saveState();
+            renderAll();
+            showToast('Workshop entry deleted');
+          });
+        }
+      });
+
+      // Statements listeners
+      document.getElementById('stmtPreset').addEventListener('change', () => {
+        applyPresetDates();
+        renderStatement();
+      });
+      document.getElementById('stmtVehicle').addEventListener('change', renderStatement);
+      document.getElementById('stmtFrom').addEventListener('change', () => {
+        document.getElementById('stmtPreset').value = 'custom';
+        renderStatement();
+      });
+      document.getElementById('stmtTo').addEventListener('change', () => {
+        document.getElementById('stmtPreset').value = 'custom';
+        renderStatement();
+      });
+      document.getElementById('btnStmtWhatsApp').addEventListener('click', () => {
+        const data = getStatementData();
+        openWaModal('Share Periodical Statement', buildStatementWhatsAppText(data));
+      });
+      document.getElementById('btnStmtCsv').addEventListener('click', exportStatementCSV);
+      document.getElementById('btnStmtPrint').addEventListener('click', () => window.print());
+
+      // WhatsApp modal
+      document.getElementById('waPhone').addEventListener('input', updateWaHref);
+      document.getElementById('waMessage').addEventListener('input', updateWaHref);
+      document.getElementById('btnCloseWaModal').addEventListener('click', () => {
+        document.getElementById('waModal').classList.add('hidden');
+      });
+      document.getElementById('btnCopyWaMsg').addEventListener('click', () => {
+        const txt = document.getElementById('waMessage').value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('Copied to clipboard')).catch(() => fallbackCopy(txt));
+        } else {
+          fallbackCopy(txt);
+        }
+      });
+      function fallbackCopy(txt) {
+        const ta = document.getElementById('waMessage');
+        ta.select();
+        try { document.execCommand('copy'); showToast('Copied to clipboard'); } catch (e) {}
+      }
+
+      // Data modal
+      document.getElementById('btnDataModal').addEventListener('click', () => {
+        document.getElementById('dataModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseDataModal').addEventListener('click', () => {
+        document.getElementById('dataModal').classList.add('hidden');
+      });
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `traveller_accounts_backup_${todayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON backup downloaded');
+      });
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed && Array.isArray(parsed.trips)) {
+              state = {
+                activeVehicle: parsed.activeVehicle || '19',
+                activeSection: parsed.activeSection || 'trips',
+                trips: parsed.trips || [],
+                additional: parsed.additional || [],
+                workshop: parsed.workshop || []
+              };
+              saveState();
+              renderAll();
+              document.getElementById('dataModal').classList.add('hidden');
+              showToast('Backup restored');
+            } else {
+              showToast('Invalid backup file');
+            }
+          } catch (err) {
+            showToast('Could not read JSON file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      document.getElementById('btnClearAllData').addEventListener('click', () => {
+        document.getElementById('dataModal').classList.add('hidden');
+        openConfirm('Clear All Records', 'This will erase all saved trips, tax/chalan, and workshop entries on this device.', () => {
+          state = { activeVehicle: state.activeVehicle, activeSection: 'trips', trips: [], additional: [], workshop: [] };
+          saveState();
+          renderAll();
+          showToast('All records cleared');
+        });
+      });
+
+      // Confirm modal buttons
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        const fn = pendingConfirmAction;
+        closeConfirm();
+        if (fn) fn();
+      });
+
+      // Init defaults
+      document.getElementById('tripDate').value = todayISO();
+      document.getElementById('addDate').value = todayISO();
+      document.getElementById('wsDate').value = todayISO();
+      applyPresetDates();
+      renderAll();
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
