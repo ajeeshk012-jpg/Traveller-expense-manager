@@ -41,9 +41,13 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btnDataModal" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition">
+          <button id="btnSyncModal" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition">
+            <i data-lucide="cloud" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span id="syncStatusLabel">Sync</span>
+          </button>
+          <button id="btnDataModal" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition" title="Backup / Reset">
             <i data-lucide="database" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">Backup / Reset</span>
+            <span class="hidden sm:inline">Backup</span>
           </button>
         </div>
       </div>
@@ -477,6 +481,49 @@
     </div>
   </div>
 
+  <!-- Google Sheets Cloud Sync Modal -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-xl p-5 space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="cloud" class="w-5 h-5 text-amber-600"></i>
+          <span>3-Device Google Sheets Sync</span>
+        </h3>
+        <button id="btnCloseSyncModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600">Connect all 3 Android phones to one Google Sheet. Any trip, tax, or workshop entry saved on one phone syncs automatically to the others.</p>
+      <div>
+        <label for="syncUrlInput" class="block text-xs font-medium text-slate-700 mb-1">Google Apps Script Web App URL</label>
+        <input id="syncUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btnSaveAndSync" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold flex items-center justify-center gap-2 transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span>Save &amp; Sync Now</span>
+        </button>
+        <button id="btnDisconnectSync" type="button" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">Disconnect</button>
+      </div>
+      <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-800">First-time setup (1 per business)</span>
+          <button id="btnCopyAppsScript" type="button" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-semibold flex items-center gap-1 transition">
+            <i data-lucide="copy" class="w-3 h-3"></i>
+            <span>Copy Code.gs</span>
+          </button>
+        </div>
+        <ol class="text-[11px] text-slate-600 list-decimal pl-4 space-y-1">
+          <li>Create a new Google Sheet, then open <strong>Extensions &gt; Apps Script</strong>.</li>
+          <li>Paste the copied <code>Code.gs</code> script (also included in the zip) and save.</li>
+          <li>Click <strong>Deploy &gt; New deployment &gt; Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</li>
+          <li>Copy the Web App URL and paste it above on all 3 phones.</li>
+        </ol>
+      </div>
+      <p id="syncLastInfo" class="text-[11px] text-slate-500">Not connected yet (saving locally on this device).</p>
+    </div>
+  </div>
+
   <!-- Backup / Reset Modal -->
   <div id="dataModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
     <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-xl p-5 space-y-4">
@@ -545,6 +592,8 @@
   <script>
     (function () {
       const STORAGE_KEY = 'traveller_accounts_v1';
+      const SYNC_URL_KEY = 'traveller_accounts_sync_url_v1';
+      const SYNC_META_KEY = 'traveller_accounts_sync_meta_v1';
       const todayISO = () => {
         const d = new Date();
         const off = d.getTimezoneOffset();
@@ -654,10 +703,72 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.trips)) return parsed;
+            if (parsed && Array.isArray(parsed.trips)) {
+              if (!parsed.deleted) parsed.deleted = {};
+              return parsed;
+            }
           }
         } catch (e) {}
-        return defaultSeed();
+        const seeded = defaultSeed();
+        seeded.deleted = {};
+        return seeded;
+      }
+
+      function getSyncUrl() {
+        try { return localStorage.getItem(SYNC_URL_KEY) || ''; } catch (e) { return ''; }
+      }
+
+      function setSyncStatus(text, isError) {
+        const el = document.getElementById('syncStatusLabel');
+        if (el) el.textContent = text;
+        const info = document.getElementById('syncLastInfo');
+        if (info && text !== 'Sync') {
+          info.textContent = isError ? text : ('Status: ' + text + ' (' + new Date().toLocaleTimeString() + ')');
+        }
+      }
+
+      let syncInFlight = false;
+      async function syncWithCloud(showFeedback) {
+        const url = getSyncUrl().trim();
+        if (!url) {
+          setSyncStatus('Sync', false);
+          return;
+        }
+        if (syncInFlight) return;
+        syncInFlight = true;
+        setSyncStatus('Syncing...', false);
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'sync',
+              trips: state.trips || [],
+              additional: state.additional || [],
+              workshop: state.workshop || [],
+              deleted: state.deleted || {}
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data && data.ok) {
+            state.trips = Array.isArray(data.trips) ? data.trips : state.trips;
+            state.additional = Array.isArray(data.additional) ? data.additional : state.additional;
+            state.workshop = Array.isArray(data.workshop) ? data.workshop : state.workshop;
+            state.deleted = data.deleted && typeof data.deleted === 'object' ? data.deleted : (state.deleted || {});
+            saveState();
+            renderAll();
+            setSyncStatus('Synced', false);
+            if (showFeedback) showToast('Synced with Google Sheets');
+          } else {
+            throw new Error((data && data.error) || 'Sync failed');
+          }
+        } catch (err) {
+          setSyncStatus('Offline', true);
+          if (showFeedback) showToast('Sync failed — saved locally');
+        } finally {
+          syncInFlight = false;
+        }
       }
 
       function saveState() {
@@ -1233,7 +1344,8 @@
           salary: Number(document.getElementById('expSalary').value) || 0,
           toll: Number(document.getElementById('expToll').value) || 0,
           permit: Number(document.getElementById('expPermit').value) || 0,
-          other: Number(document.getElementById('expOther').value) || 0
+          other: Number(document.getElementById('expOther').value) || 0,
+          updatedAt: Date.now()
         };
         if (editId) {
           const idx = state.trips.findIndex((t) => t.id === editId);
@@ -1246,6 +1358,7 @@
         saveState();
         resetTripForm();
         renderAll();
+        syncWithCloud(false);
       });
 
       document.getElementById('btnClearTripForm').addEventListener('click', resetTripForm);
@@ -1261,7 +1374,8 @@
           date: document.getElementById('addDate').value,
           category: document.getElementById('addCategory').value,
           amount: Number(document.getElementById('addAmount').value) || 0,
-          remark: document.getElementById('addRemark').value.trim()
+          remark: document.getElementById('addRemark').value.trim(),
+          updatedAt: Date.now()
         };
         if (editId) {
           const idx = state.additional.findIndex((a) => a.id === editId);
@@ -1274,6 +1388,7 @@
         saveState();
         resetAddForm();
         renderAll();
+        syncWithCloud(false);
       });
       document.getElementById('btnCancelAddEdit').addEventListener('click', resetAddForm);
 
@@ -1295,7 +1410,8 @@
           date: document.getElementById('wsDate').value,
           workType: document.getElementById('wsWorkType').value.trim(),
           amount: Number(document.getElementById('wsAmount').value) || 0,
-          remark: document.getElementById('wsRemark').value.trim()
+          remark: document.getElementById('wsRemark').value.trim(),
+          updatedAt: Date.now()
         };
         if (editId) {
           const idx = state.workshop.findIndex((w) => w.id === editId);
@@ -1308,6 +1424,7 @@
         saveState();
         resetWsForm();
         renderAll();
+        syncWithCloud(false);
       });
       document.getElementById('btnCancelWsEdit').addEventListener('click', resetWsForm);
 
@@ -1341,7 +1458,10 @@
         } else if (action === 'del-trip') {
           openConfirm('Delete Trip', 'Remove this trip record permanently?', () => {
             state.trips = state.trips.filter((x) => x.id !== id);
+            state.deleted = state.deleted || {};
+            state.deleted[id] = Date.now();
             saveState();
+            syncWithCloud(false);
             renderAll();
             showToast('Trip deleted');
           });
@@ -1359,7 +1479,10 @@
         } else if (action === 'del-add') {
           openConfirm('Delete Additional Expense', 'Remove this expense entry?', () => {
             state.additional = state.additional.filter((x) => x.id !== id);
+            state.deleted = state.deleted || {};
+            state.deleted[id] = Date.now();
             saveState();
+            syncWithCloud(false);
             renderAll();
             showToast('Entry deleted');
           });
@@ -1377,7 +1500,10 @@
         } else if (action === 'del-ws') {
           openConfirm('Delete Workshop Expense', 'Remove this workshop entry?', () => {
             state.workshop = state.workshop.filter((x) => x.id !== id);
+            state.deleted = state.deleted || {};
+            state.deleted[id] = Date.now();
             saveState();
+            syncWithCloud(false);
             renderAll();
             showToast('Workshop entry deleted');
           });
@@ -1424,6 +1550,122 @@
         ta.select();
         try { document.execCommand('copy'); showToast('Copied to clipboard'); } catch (e) {}
       }
+
+const CODE_GS_TEMPLATE = `function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var deleted = mergeDeleted_(ss, payload.deleted || {});
+    var trips = mergeSheet_(ss, 'Trips', ['id','vehicle','date','route','party','income','diesel','salary','toll','permit','other','updatedAt'], payload.trips || [], deleted);
+    var additional = mergeSheet_(ss, 'Tax_Insurance_Chalan', ['id','vehicle','date','category','amount','remark','updatedAt'], payload.additional || [], deleted);
+    var workshop = mergeSheet_(ss, 'Workshop', ['id','vehicle','date','workType','amount','remark','updatedAt'], payload.workshop || [], deleted);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, trips: trips, additional: additional, workshop: workshop, deleted: deleted })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function mergeDeleted_(ss, incoming) {
+  var sh = ss.getSheetByName('Deleted_Log') || ss.insertSheet('Deleted_Log');
+  if (sh.getLastRow() === 0) sh.appendRow(['id', 'deletedAt']);
+  var map = {};
+  var vals = sh.getDataRange().getValues();
+  for (var i = 1; i < vals.length; i++) {
+    if (vals[i][0]) map[String(vals[i][0])] = Number(vals[i][1]) || 0;
+  }
+  Object.keys(incoming).forEach(function(id) {
+    var ts = Number(incoming[id]) || 0;
+    if (!map[id] || ts > map[id]) map[id] = ts;
+  });
+  var rows = [['id', 'deletedAt']];
+  Object.keys(map).forEach(function(id) { rows.push([id, map[id]]); });
+  sh.clearContents();
+  sh.getRange(1, 1, rows.length, 2).setValues(rows);
+  return map;
+}
+
+function mergeSheet_(ss, name, cols, incoming, deleted) {
+  var sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  if (sh.getLastRow() === 0) sh.appendRow(cols);
+  var map = {};
+  var vals = sh.getDataRange().getValues();
+  for (var i = 1; i < vals.length; i++) {
+    var row = vals[i];
+    if (!row[0]) continue;
+    var obj = {};
+    cols.forEach(function(c, idx) {
+      var v = row[idx];
+      if (v instanceof Date) {
+        v = Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+      }
+      if (c === 'vehicle' || c === 'id' || c === 'date' || c === 'route' || c === 'party' || c === 'category' || c === 'workType' || c === 'remark') {
+        v = v === null || v === undefined ? '' : String(v);
+      } else if (c !== 'updatedAt') {
+        v = Number(v) || 0;
+      }
+      obj[c] = v;
+    });
+    obj.updatedAt = Number(obj.updatedAt) || 0;
+    map[String(obj.id)] = obj;
+  }
+  incoming.forEach(function(item) {
+    if (!item || !item.id) return;
+    var id = String(item.id);
+    var ts = Number(item.updatedAt) || 0;
+    if (!map[id] || ts >= (Number(map[id].updatedAt) || 0)) {
+      var copy = {};
+      cols.forEach(function(c) { copy[c] = item[c] !== undefined ? item[c] : ''; });
+      copy.updatedAt = ts;
+      map[id] = copy;
+    }
+  });
+  var out = [];
+  var rows = [cols];
+  Object.keys(map).forEach(function(id) {
+    var item = map[id];
+    var delTs = Number(deleted[id]) || 0;
+    if (delTs > (Number(item.updatedAt) || 0)) return;
+    out.push(item);
+    rows.push(cols.map(function(c) { return item[c]; }));
+  });
+  sh.clearContents();
+  sh.getRange(1, 1, rows.length, cols.length).setValues(rows);
+  return out;
+}`;
+
+      // Sync Modal listeners
+      document.getElementById('btnSyncModal').addEventListener('click', () => {
+        document.getElementById('syncUrlInput').value = getSyncUrl();
+        document.getElementById('syncModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseSyncModal').addEventListener('click', () => {
+        document.getElementById('syncModal').classList.add('hidden');
+      });
+      document.getElementById('btnSaveAndSync').addEventListener('click', () => {
+        const url = (document.getElementById('syncUrlInput').value || '').trim();
+        if (!url.startsWith('https://')) {
+          showToast('Please enter a valid https:// Apps Script URL');
+          return;
+        }
+        try { localStorage.setItem(SYNC_URL_KEY, url); } catch (e) {}
+        syncWithCloud(true);
+      });
+      document.getElementById('btnDisconnectSync').addEventListener('click', () => {
+        try { localStorage.removeItem(SYNC_URL_KEY); } catch (e) {}
+        document.getElementById('syncUrlInput').value = '';
+        document.getElementById('syncLastInfo').textContent = 'Not connected yet (saving locally on this device).';
+        setSyncStatus('Sync', false);
+        showToast('Cloud sync disconnected');
+      });
+      document.getElementById('btnCopyAppsScript').addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(CODE_GS_TEMPLATE).then(() => showToast('Code.gs copied!')).catch(() => {});
+        }
+      });
 
       // Data modal
       document.getElementById('btnDataModal').addEventListener('click', () => {
@@ -1495,6 +1737,7 @@
       document.getElementById('wsDate').value = todayISO();
       applyPresetDates();
       renderAll();
+      if (getSyncUrl()) syncWithCloud(false);
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
