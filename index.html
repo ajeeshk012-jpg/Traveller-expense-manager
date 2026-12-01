@@ -220,7 +220,7 @@
             </div>
             <div>
               <label for="addCategory" class="block text-xs font-medium text-slate-600 mb-1">Expense Category</label>
-              <select id="addCategory" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <select id="addCategory" required class="w-full min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 <option value="Quarterly Tax">Quarterly Tax</option>
                 <option value="Welfare">Welfare Fund</option>
                 <option value="Chalan Payment">Chalan Payment</option>
@@ -870,7 +870,7 @@
         }
 
         // Section tabs (desktop & Android bottom nav)
-        document.querySelectorAll('.section-tab, .section-tab-mobile').forEach((btn) => {
+        document.querySelectorAll('.section-tab').forEach((btn) => {
           const active = btn.dataset.section === state.activeSection;
           btn.className = 'section-tab flex-1 min-w-[82px] py-2.5 px-2 text-xs sm:text-sm font-semibold border-b-2 flex items-center justify-center gap-1.5 whitespace-nowrap ' +
             (active ? 'border-amber-500 text-amber-700' : 'border-transparent text-slate-500 hover:text-slate-800');
@@ -878,7 +878,7 @@
         document.querySelectorAll('.section-tab-mobile').forEach((btn) => {
           const active = btn.dataset.section === state.activeSection;
           btn.className = 'section-tab-mobile py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-[11px] ' +
-            (active ? 'font-semibold text-amber-700 bg-amber-50/70' : 'font-medium text-slate-500');
+            (active ? 'font-semibold text-amber-700 bg-amber-50/80 border-t-2 border-amber-500' : 'font-medium text-slate-500 border-t-2 border-transparent');
         });
 
         ['trips', 'additional', 'workshop', 'statements'].forEach((sec) => {
@@ -1315,15 +1315,16 @@
         renderAll();
       });
 
-      document.querySelectorAll('.section-tab').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.activeSection = btn.dataset.section;
-          if (state.activeSection === 'statements') {
-            document.getElementById('stmtVehicle').value = state.activeVehicle;
-          }
-          saveState();
-          renderAll();
-        });
+      document.addEventListener('click', (e) => {
+        const secBtn = e.target.closest('[data-section]');
+        if (!secBtn) return;
+        state.activeSection = secBtn.dataset.section;
+        if (state.activeSection === 'statements') {
+          document.getElementById('stmtVehicle').value = state.activeVehicle;
+        }
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
 
       document.querySelectorAll('.trip-exp-input, #tripIncome').forEach((inp) => {
